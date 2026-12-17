@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, sqlite3, uuid
+import asyncio, json, os, sqlite3, uuid
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from agent_engine import AgentEngine
 
 ROOT=Path(__file__).resolve().parent
 DB_PATH=Path(os.getenv("BLANKSLATE_DB",ROOT/"data"/"world.sqlite3"))
@@ -64,12 +65,16 @@ class Hub:
    except Exception:stale.append(client)
   for client in stale:self.clients.discard(client)
 hub=Hub()
+engine=AgentEngine(DB_PATH,hub.broadcast,interval=float(os.getenv('BLANKSLATE_AGENT_INTERVAL','8')))
 def add_event(kind:str,summary:str,detail:dict[str,Any]|None=None)->dict[str,Any]:
  created=now()
  with connect() as db:cur=db.execute("INSERT INTO events(kind,summary,detail,created_at) VALUES(?,?,?,?)",(kind,summary,json.dumps(detail or {}),created));eid=cur.lastrowid
  return {"id":eid,"kind":kind,"summary":summary,"detail":detail or {},"created_at":created}
 @asynccontextmanager
-async def lifespan(_:FastAPI):init_db();yield
+async def lifespan(_:FastAPI):
+ init_db();engine.initialize();worker=asyncio.create_task(engine.run())
+ try:yield
+ finally:worker.cancel();await asyncio.gather(worker,return_exceptions=True)
 app=FastAPI(title="BLANKSLATE World API",version="0.2.0",lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=os.getenv("BLANKSLATE_CORS","http://localhost:5173,http://127.0.0.1:5173").split(","),allow_credentials=False,allow_methods=["GET","POST"],allow_headers=["Content-Type"])
 @app.get("/health")
@@ -121,3 +126,18 @@ async def websocket_endpoint(ws:WebSocket)->None:
   await ws.send_json({"kind":"connected","summary":"Live world feed connected.","created_at":now(),"detail":{}})
   while True:await ws.receive_text()
  except WebSocketDisconnect:hub.clients.discard(ws)
+
+
+@app.get('/api/agent/status')
+def agent_status()->dict[str,Any]:
+ return engine.status()
+
+@app.get('/api/agent/memories')
+def agent_memories(limit:int=30)->list[dict[str,Any]]:
+ return engine.memories(limit)
+
+@app.post('/api/agent/tick')
+async def agent_tick()->dict[str,Any]:
+ event=await engine.tick()
+ if event is None:raise HTTPException(503,'The first inhabitant is not initialised')
+ return event
