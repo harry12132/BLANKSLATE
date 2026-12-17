@@ -36,6 +36,11 @@ class Store:
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS geometry (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    created_at TEXT NOT NULL,
+                    data TEXT NOT NULL
+                );
             """)
             defaults = {
                 "position": {"x": 5000.0, "y": 5000.0},
@@ -95,6 +100,28 @@ class Store:
                 "SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
         return [dict(row) for row in reversed(rows)]
+
+    def add_geometry(self, data: dict[str, Any]) -> dict[str, Any]:
+        with self.lock, self.connection() as db:
+            count = db.execute("SELECT COUNT(*) FROM geometry").fetchone()[0]
+            if count >= 10000:
+                raise ValueError("The world has reached its geometry storage limit")
+            cursor = db.execute(
+                "INSERT INTO geometry(created_at, data) VALUES (?, ?)",
+                (now(), json.dumps(data)),
+            )
+            return {"id": cursor.lastrowid, "data": data}
+
+    def geometry(self, limit: int = 1000) -> list[dict[str, Any]]:
+        with self.lock, self.connection() as db:
+            rows = db.execute(
+                "SELECT id, created_at, data FROM geometry ORDER BY id LIMIT ?",
+                (min(max(limit, 1), 10000),),
+            ).fetchall()
+        return [
+            {"id": row["id"], "created_at": row["created_at"], **json.loads(row["data"])}
+            for row in rows
+        ]
 
     def get_world(self) -> dict[str, Any]:
         with self.lock, self.connection() as db:
