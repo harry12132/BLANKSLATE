@@ -3,9 +3,10 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 
 def now() -> str:
@@ -17,7 +18,7 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         self.lock = threading.RLock()
-        with self.connect() as db:
+        with self.connection() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,20 +49,29 @@ class Store:
                     (key, json.dumps(value)),
                 )
 
-    def connect(self):
+    def connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
         return db
 
+    @contextmanager
+    def connection(self) -> Iterator[sqlite3.Connection]:
+        db = self.connect()
+        try:
+            yield db
+            db.commit()
+        finally:
+            db.close()
+
     def event(self, kind: str, summary: str, detail: dict[str, Any] | None = None) -> None:
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             db.execute(
                 "INSERT INTO events(created_at, kind, summary, detail) VALUES (?, ?, ?, ?)",
                 (now(), kind, summary, json.dumps(detail or {})),
             )
 
     def events(self, limit: int = 80) -> list[dict[str, Any]]:
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             rows = db.execute(
                 "SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
@@ -73,36 +83,43 @@ class Store:
         return result
 
     def remember(self, content: str) -> None:
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             db.execute(
                 "INSERT INTO memories(created_at, content) VALUES (?, ?)",
                 (now(), content[:4000]),
             )
 
     def memories(self, limit: int = 30) -> list[dict[str, Any]]:
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             rows = db.execute(
                 "SELECT * FROM memories ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
         return [dict(row) for row in reversed(rows)]
 
     def get_world(self) -> dict[str, Any]:
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             rows = db.execute("SELECT key, value FROM world").fetchall()
         return {row["key"]: json.loads(row["value"]) for row in rows}
 
     def set_world(self, key: str, value: Any) -> None:
         if key in {"world_size_m", "started_at"}:
             raise ValueError(f"{key} is immutable")
-        with self.lock, self.connect() as db:
+        with self.lock, self.connection() as db:
             db.execute(
                 "INSERT INTO world(key, value) VALUES (?, ?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 (key, json.dumps(value)),
             )
 
+    def counts(self) -> tuple[int, int]:
+        with self.lock, self.connection() as db:
+            events = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+            memories = db.execute("SELECT COUNT(*) FROM memories").fetchone()[0]
+        return events, memories
+
     def status(self, running: bool, model: str) -> dict[str, Any]:
         world = self.get_world()
+        event_count, memory_count = self.counts()
         return {
             "running": running,
             "model": model,
@@ -110,6 +127,6 @@ class Store:
             "world_size_m": world["world_size_m"],
             "area_hectares": world["world_size_m"] ** 2 / 10_000,
             "started_at": world["started_at"],
-            "event_count": len(self.events(100000)),
-            "memory_count": len(self.memories(100000)),
+            "event_count": event_count,
+            "memory_count": memory_count,
         }
