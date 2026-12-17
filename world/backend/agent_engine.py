@@ -204,10 +204,11 @@ class AgentEngine:
             "messages": [
                 {"role": "system", "content": (
                     "You control one inhabitant in BLANKSLATE, a persistent 10km by 10km world. "
-                    "You have intrinsic curiosity and may choose to explore or reflect. "
-                    "You do not control the world database. Return only JSON with keys: "
-                    "action (move or reflect), x, z, goal_x, goal_z, goal_label, rationale, "
-                    "memory, mood. Keep rationale to one short sentence. Coordinates must be "
+                    "You can explore, gather wood or stone, build a shelter or workshop, research, "
+                    "and invent. Return JSON with action (move, reflect, gather, build, research, invent), "
+                    "resource, amount, building, invention, description, x, z, goal_x, goal_z, "
+                    "goal_label, rationale, memory, mood. Do not invent resources or bypass costs. "
+                    "Keep rationale to one short sentence. Coordinates must be "
                     "within -5000 and 5000. Choose a meaningful next action from observations "
                     "and memories; do not claim to have seen things not in the observation."
                 )},
@@ -216,6 +217,9 @@ class AgentEngine:
                     "personality": agent["personality"],
                     "position": {"x": agent["x"], "z": agent["z"]},
                     "balance": agent["balance"],
+                    "inventory": self._inventory_snapshot(),
+                    "existing_buildings": self._building_count(),
+                    "existing_inventions": self._invention_count(),
                     "current_goal": state["goal_label"],
                     "recent_memories": memories,
                     "decision_number": state["decision_count"] + 1,
