@@ -24,7 +24,18 @@ STARTERS=[
 def now()->str:return datetime.now(timezone.utc).isoformat()
 def connect()->sqlite3.Connection:
  DB_PATH.parent.mkdir(parents=True,exist_ok=True);db=sqlite3.connect(DB_PATH,timeout=15);db.row_factory=sqlite3.Row;db.execute("PRAGMA journal_mode=WAL");db.execute("PRAGMA foreign_keys=ON");return db
-@contextmanager\ndef session():\n db=connect()\n try:\n  yield db\n  db.commit()\n except Exception:\n  db.rollback()\n  raise\n finally:\n  db.close()\ndef init_db()->None:
+@contextmanager
+def session():
+ db=connect()
+ try:
+  yield db
+  db.commit()
+ except Exception:
+  db.rollback()
+  raise
+ finally:
+  db.close()
+def init_db()->None:
  with session() as db:
   db.executescript("""
   CREATE TABLE IF NOT EXISTS agents(id TEXT PRIMARY KEY,name TEXT NOT NULL,personality TEXT NOT NULL,color TEXT NOT NULL,x REAL NOT NULL,z REAL NOT NULL,balance REAL NOT NULL DEFAULT 100,created_at TEXT NOT NULL);
