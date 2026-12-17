@@ -36,6 +36,7 @@ class Handler(BaseHTTPRequestHandler):
             payload = self.agent.status()
             payload["recent_events"] = self.store.events(80)
             payload["memories"] = self.store.memories(30)
+            payload["geometry"] = self.store.geometry(1000)
             return self._json(payload)
         if path == "/":
             target = STATIC / "index.html"
