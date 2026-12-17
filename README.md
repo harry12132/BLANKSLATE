@@ -1,0 +1,72 @@
+# BLANKSLATE
+
+An artificial-life experiment: one local model, a bounded empty world, persistent memory, and a continuous decision loop. The experiment does not assign a civilisation objective or prescribe what the agent should create.
+
+## Important experimental limitation
+
+The first version uses an existing Ollama language model. It is **not** a blank or newly born intelligence: its weights contain knowledge learned during pretraining. BLANKSLATE withholds environmental facts and goals; it cannot erase the model's prior knowledge. A genuinely developmental system with no inherited human concepts is a separate research problem.
+
+## What exists in v0.1
+
+- A 10,000-hectare (10 km × 10 km) flat, empty coordinate plane.
+- One agent viewpoint, initially at the centre.
+- A continuous local decision loop with persistent SQLite memory.
+- A small action vocabulary: observe, move, write Python, execute Python, remember, wait.
+- A read-only world boundary and host-resource limits.
+- A local observer UI showing world state, decisions, memory, and execution output.
+- Optional Docker-backed code execution with networking disabled and resource limits.
+
+No houses, resources, inhabitants, currency, terrain features, or civilisation mechanics are preloaded.
+
+## Requirements
+
+- Python 3.11+
+- Ollama installed and running locally
+- A model pulled in Ollama (default: `qwen3:4b`)
+- Docker Desktop for code execution (recommended; execution is disabled if Docker is unavailable)
+
+The agent can still observe and make decisions without Docker. It cannot execute generated code unless Docker is available.
+
+## Run
+
+```bash
+git clone https://github.com/harry12132/BLANKSLATE.git
+cd BLANKSLATE
+cp .env.example .env
+ollama pull qwen3:4b
+ollama serve
+```
+
+In another terminal:
+
+```bash
+python3 -m blankslate
+```
+
+Open http://127.0.0.1:8765.
+
+If Ollama is already running, do not start a second `ollama serve` process.
+
+## Configuration
+
+Edit `.env` or export environment variables:
+
+- `BLANKSLATE_MODEL`: Ollama model name (default `qwen3:4b`)
+- `OLLAMA_URL`: default `http://127.0.0.1:11434`
+- `BLANKSLATE_TICK_SECONDS`: minimum pause between decisions (default `8`)
+- `BLANKSLATE_HOST`: defaults to loopback only
+- `BLANKSLATE_PORT`: defaults to `8765`
+
+## Safety boundary
+
+Generated code runs only inside a Docker container with no network, a read-only container filesystem, a bounded writable workspace, memory/CPU/PID limits, and a timeout. It does not receive host credentials or arbitrary host mounts. Do not weaken these settings to give the agent unrestricted access to your Mac.
+
+The world definition and resource limits are controlled by the host and are not writable through agent actions. Agent-created files live in `data/agent_workspace`; experiment state lives in `data/blankslate.sqlite3`.
+
+## Research notes
+
+This is an experiment in open-ended behaviour, not evidence of consciousness, independent desires, or self-improving intelligence. A language model's outputs remain shaped by training, prompting, tool design, and resource limits. Log and inspect behaviour rather than interpreting it as proof of inner experience.
+
+## Current scope
+
+v0.1 deliberately has one agent and Python execution only. It does not implement self-replication, network access, real cryptocurrency, external accounts, or self-modification of model weights. Those are not prerequisites for studying what the first agent chooses to do.
