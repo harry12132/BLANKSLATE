@@ -27,7 +27,7 @@ Terminal 1 — world API:
     python3 -m venv .venv
     source .venv/bin/activate
     pip install -r requirements.txt
-    uvicorn app:app --reload --host 0.0.0.0 --port 8766
+    uvicorn app:app --reload --host 127.0.0.1 --port 8766
 
 Terminal 2 — 3D observer:
 
@@ -35,7 +35,7 @@ Terminal 2 — 3D observer:
     npm install
     npm run dev
 
-Open http://localhost:5173. SQLite is created at world/backend/data/world.sqlite3. Set BLANKSLATE_DB to change its location.
+Open the forwarded Vite port at http://localhost:5173. Vite proxies API and WebSocket requests to the local API process, so the API port does not need to be public. SQLite is created at world/backend/data/world.sqlite3. Set BLANKSLATE_DB to change its location.
 
 ## Controls
 
