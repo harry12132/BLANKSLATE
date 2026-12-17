@@ -20,7 +20,7 @@ No houses, resources, inhabitants, currency, terrain features, or civilisation m
 
 ## Requirements
 
-- Python 3.11+
+- Python 3.10+
 - Ollama installed and running locally
 - A model pulled in Ollama (default: `qwen3:4b`)
 - Docker Desktop for code execution (recommended; execution is disabled if Docker is unavailable)
