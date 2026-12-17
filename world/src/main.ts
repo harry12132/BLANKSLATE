@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-import {connectEvents,getEvents,getWorld} from "./api";
+import {connectEvents,getEvents,getWorld,getAgentStatus,getAgentMemories} from "./api";
 import type {Agent,WorldEvent,WorldState} from "./types";
 import "./style.css";
 
@@ -28,5 +28,27 @@ window.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes((e.target
 renderer.domElement.addEventListener("pointerdown",e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(agentGroup.children,true);const id=hit[0]?.object.userData.agentId as string|undefined;if(id)selectAgent(id,false);});
 const clock=new THREE.Clock();function animate():void{requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(keys.size){const speed=keys.has("shift")?480:150,dir=new THREE.Vector3();camera.getWorldDirection(dir);const right=new THREE.Vector3().crossVectors(dir,camera.up).normalize();if(keys.has("w"))camera.position.addScaledVector(dir,speed*dt);if(keys.has("s"))camera.position.addScaledVector(dir,-speed*dt);if(keys.has("a"))camera.position.addScaledVector(right,-speed*dt);if(keys.has("d"))camera.position.addScaledVector(right,speed*dt);if(keys.has("q"))camera.position.y-=speed*dt;if(keys.has("e"))camera.position.y+=speed*dt;}controls.update();renderer.render(scene,camera);}animate();
 function updateClock():void{const s=Math.floor(performance.now()/1000),h=String(Math.floor(s/3600)).padStart(2,"0"),m=String(Math.floor(s/60)%60).padStart(2,"0"),sec=String(s%60).padStart(2,"0");document.querySelector("#world-clock")!.textContent="WORLD "+h+":"+m+":"+sec;}setInterval(updateClock,1000);
-async function boot():Promise<void>{try{state=await getWorld();syncAgents(state.agents);document.querySelector("#building-count")!.textContent=String(state.stats.buildings);renderEvents(await getEvents());document.querySelector("#connection")!.textContent="API CONNECTED";document.querySelector(".top-status")!.classList.add("online");document.querySelector("#scene-loading")!.textContent="WORLD READY";setTimeout(()=>document.querySelector("#scene-loading")?.classList.add("hidden"),700);}catch(error){document.querySelector("#connection")!.textContent="API OFFLINE";document.querySelector("#scene-loading")!.textContent="START THE WORLD API TO LOAD INHABITANTS";console.error(error);}}void boot();
-const socket=connectEvents(e=>{document.querySelector("#event-list .muted")?.remove();const list=document.querySelector<HTMLDivElement>("#event-list")!;const row=document.createElement("div");row.className="event-row";const time=document.createElement("time");time.textContent=new Date(e.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});const text=document.createElement("span");text.textContent=e.summary;row.append(time,text);list.prepend(row);while(list.children.length>18)list.lastElementChild?.remove();},online=>{document.querySelector("#connection")!.textContent=online?"LIVE CONNECTION":"RECONNECTING";document.querySelector(".top-status")!.classList.toggle("online",online);});window.addEventListener("beforeunload",()=>socket.close());
+
+async function updateAgentMind():Promise<void>{
+ try{
+  const [mind,memories]=await Promise.all([getAgentStatus(),getAgentMemories()]);
+  const state=document.querySelector<HTMLElement>("#agent-state")!;
+  state.textContent=mind.active?"ACTIVE":"WAITING";
+  state.classList.toggle("mind-active",mind.active);
+  document.querySelector("#agent-mode")!.textContent=mind.mode==="model"?"MODEL / "+(mind.model??"CONNECTED"):"INTRINSIC POLICY";
+  document.querySelector("#agent-decisions")!.textContent=String(mind.decisions??0)+" DECISIONS";
+  document.querySelector("#agent-goal")!.textContent=mind.goal??mind.reason??"Waiting for inhabitant";
+  document.querySelector("#agent-thought")!.textContent=mind.last_thought??"No decision recorded yet.";
+  const list=document.querySelector<HTMLDivElement>("#agent-memories")!;
+  list.replaceChildren();
+  for(const memory of memories.slice(-3).reverse()){
+   const item=document.createElement("p");
+   item.textContent=memory.content;
+   list.append(item);
+  }
+  if(!memories.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="No experiences recorded yet.";list.append(empty);}
+ }catch(error){document.querySelector("#agent-state")!.textContent="OFFLINE";console.error(error);}
+}
+
+async function boot():Promise<void>{try{state=await getWorld();syncAgents(state.agents);void updateAgentMind();document.querySelector("#building-count")!.textContent=String(state.stats.buildings);renderEvents(await getEvents());document.querySelector("#connection")!.textContent="API CONNECTED";document.querySelector(".top-status")!.classList.add("online");document.querySelector("#scene-loading")!.textContent="WORLD READY";setTimeout(()=>document.querySelector("#scene-loading")?.classList.add("hidden"),700);}catch(error){document.querySelector("#connection")!.textContent="API OFFLINE";document.querySelector("#scene-loading")!.textContent="START THE WORLD API TO LOAD INHABITANTS";console.error(error);}}void boot();
+const mindRefresh=setInterval(()=>void updateAgentMind(),4000);\nconst socket=connectEvents(e=>{document.querySelector("#event-list .muted")?.remove();const list=document.querySelector<HTMLDivElement>("#event-list")!;const row=document.createElement("div");row.className="event-row";const time=document.createElement("time");time.textContent=new Date(e.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});const text=document.createElement("span");text.textContent=e.summary;row.append(time,text);list.prepend(row);while(list.children.length>18)list.lastElementChild?.remove();},online=>{document.querySelector("#connection")!.textContent=online?"LIVE CONNECTION":"RECONNECTING";document.querySelector(".top-status")!.classList.toggle("online",online);});window.addEventListener("beforeunload",()=>{socket.close();clearInterval(mindRefresh);});
