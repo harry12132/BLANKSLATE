@@ -51,12 +51,13 @@ class AgentEngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.engine.status()["inventory"]["wood"], 4)
 
     async def test_agent_gathers_builds_and_invents_persistently(self):
-        for _ in range(14):
+        for _ in range(16):
             await self.engine.tick()
         with sqlite3.connect(self.db_path) as db:
             buildings = db.execute("SELECT kind FROM buildings WHERE owner_id='resident-001'").fetchall()
             inventions = db.execute("SELECT name FROM inventions WHERE agent_id='resident-001'").fetchall()
         self.assertEqual(buildings[0][0], "shelter")
+        self.assertEqual(buildings[1][0], "workshop")
         self.assertEqual(inventions[0][0], "Improved joinery")
 
     async def test_memory_and_decision_count_survive_engine_restart(self):
