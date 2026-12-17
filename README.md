@@ -53,7 +53,19 @@ For a Mac that should remain awake while the experiment runs, launch it with:
 caffeinate -i python3 -m blankslate
 ```
 
-The process must remain running for the experiment to continue. Closing the terminal or shutting down the Mac stops it. macOS sleep pauses execution. A LaunchAgent that starts at login and restarts a crashed process is planned; it will not make a sleeping Mac compute.
+The process must remain running for the experiment to continue. To install it as a macOS login service that automatically restarts after a crash:
+
+```bash
+python3 scripts/launch_agent.py
+```
+
+To remove the service:
+
+```bash
+python3 scripts/launch_agent.py --uninstall
+```
+
+The installer uses `launchd` and `caffeinate -i` when available. This prevents idle sleep while the service runs, but closing the MacBook lid or shutting down still stops computation. Keep the Mac connected to power for long experiments. Logs are written to `data/logs/`.
 
 ## Configuration
 
