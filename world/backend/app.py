@@ -1,6 +1,6 @@
 from __future__ import annotations
 import json, os, sqlite3, uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -25,7 +25,7 @@ def now()->str:return datetime.now(timezone.utc).isoformat()
 def connect()->sqlite3.Connection:
  DB_PATH.parent.mkdir(parents=True,exist_ok=True);db=sqlite3.connect(DB_PATH,timeout=15);db.row_factory=sqlite3.Row;db.execute("PRAGMA journal_mode=WAL");db.execute("PRAGMA foreign_keys=ON");return db
 def init_db()->None:
- with connect() as db:
+ with session() as db:
   db.executescript("""
   CREATE TABLE IF NOT EXISTS agents(id TEXT PRIMARY KEY,name TEXT NOT NULL,personality TEXT NOT NULL,color TEXT NOT NULL,x REAL NOT NULL,z REAL NOT NULL,balance REAL NOT NULL DEFAULT 100,created_at TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT NOT NULL,summary TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL);
