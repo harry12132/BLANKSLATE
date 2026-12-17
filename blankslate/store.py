@@ -115,12 +115,12 @@ class Store:
     def geometry(self, limit: int = 1000) -> list[dict[str, Any]]:
         with self.lock, self.connection() as db:
             rows = db.execute(
-                "SELECT id, created_at, data FROM geometry ORDER BY id LIMIT ?",
+                "SELECT id, created_at, data FROM geometry ORDER BY id DESC LIMIT ?",
                 (min(max(limit, 1), 10000),),
             ).fetchall()
         return [
             {"id": row["id"], "created_at": row["created_at"], **json.loads(row["data"])}
-            for row in rows
+            for row in reversed(rows)
         ]
 
     def get_world(self) -> dict[str, Any]:
