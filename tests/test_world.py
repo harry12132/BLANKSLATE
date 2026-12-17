@@ -55,3 +55,9 @@ def test_geometry_has_no_unbounded_polygon(tmp_path: Path):
     points = [[100 + i, 100] for i in range(129)]
     with pytest.raises(ValueError):
         world.draw({"kind": "polygon", "points": points})
+
+
+def test_circle_must_fit_inside_world(tmp_path: Path):
+    world = World(Store(tmp_path / "state.sqlite3"), 10_000)
+    with pytest.raises(ValueError):
+        world.draw({"kind": "circle", "x": 100, "y": 100, "radius_m": 200})
