@@ -6,7 +6,7 @@ import "./style.css";
 
 const root=document.querySelector<HTMLDivElement>("#scene")!;
 const scene=new THREE.Scene();scene.background=new THREE.Color("#0b120f");scene.fog=new THREE.FogExp2("#0b120f",.00022);
-const camera=new THREE.PerspectiveCamera(52,1,.1,18000);camera.position.set(1050,920,1250);
+const camera=new THREE.PerspectiveCamera(52,1,.1,18000);camera.position.set(280,260,340);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=35;controls.maxDistance=9000;controls.screenSpacePanning=true;
 scene.add(new THREE.HemisphereLight("#dce9dc","#26372d",1.5));const sun=new THREE.DirectionalLight("#f2f1dc",2.1);sun.position.set(-900,1500,700);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-1800;sun.shadow.camera.right=1800;sun.shadow.camera.top=1800;sun.shadow.camera.bottom=-1800;scene.add(sun);
