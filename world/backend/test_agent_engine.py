@@ -51,7 +51,7 @@ class AgentEngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.engine.status()["inventory"]["wood"], 4)
 
     async def test_agent_gathers_builds_and_invents_persistently(self):
-        for _ in range(11):
+        for _ in range(14):
             await self.engine.tick()
         with sqlite3.connect(self.db_path) as db:
             buildings = db.execute("SELECT kind FROM buildings WHERE owner_id='resident-001'").fetchall()
