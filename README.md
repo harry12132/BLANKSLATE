@@ -11,12 +11,13 @@ The first version uses an existing Ollama language model. It is **not** a blank 
 - A 10,000-hectare (10 km × 10 km) flat, empty coordinate plane.
 - One agent viewpoint, initially at the centre.
 - A continuous local decision loop with persistent SQLite memory and recent activity context.
-- A small action vocabulary: observe, move, write Python, execute Python, remember, wait.
+- A small action vocabulary: observe, move, draw generic geometry, write Python, execute Python, remember, wait.
+- Persistent geometric primitives (points, lines, polygons, circles) that the agent can arrange without any prebuilt concept of buildings or objects.
 - A read-only world boundary and host-resource limits.
 - A local observer UI showing world state, decisions, memory, and execution output.
 - Optional Docker-backed code execution with networking disabled and resource limits.
 
-No houses, resources, inhabitants, currency, terrain features, or civilisation mechanics are preloaded.
+No houses, resources, inhabitants, currency, terrain features, or civilisation mechanics are preloaded. The only world-construction primitives are generic 2D geometry; there is no built-in concept of a house, road, tree, resource, or settlement.
 
 ## Requirements
 
