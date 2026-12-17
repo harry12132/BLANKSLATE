@@ -1,4 +1,4 @@
-import type {WorldEvent,WorldState} from "./types";
+import type {AgentMemory,AgentMindStatus,WorldEvent,WorldState} from "./types";
 const API=import.meta.env.VITE_API_URL??"";
 export async function getWorld():Promise<WorldState>{const r=await fetch(API+"/api/world");if(!r.ok)throw new Error("World API returned "+r.status);return r.json() as Promise<WorldState>;}
 export async function getEvents():Promise<WorldEvent[]>{const r=await fetch(API+"/api/events?limit=30");if(!r.ok)throw new Error("Could not load world events");return r.json() as Promise<WorldEvent[]>;}
