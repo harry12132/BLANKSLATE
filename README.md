@@ -10,7 +10,7 @@ The first version uses an existing Ollama language model. It is **not** a blank 
 
 - A 10,000-hectare (10 km × 10 km) flat, empty coordinate plane.
 - One agent viewpoint, initially at the centre.
-- A continuous local decision loop with persistent SQLite memory.
+- A continuous local decision loop with persistent SQLite memory and recent activity context.
 - A small action vocabulary: observe, move, write Python, execute Python, remember, wait.
 - A read-only world boundary and host-resource limits.
 - A local observer UI showing world state, decisions, memory, and execution output.
@@ -53,7 +53,7 @@ For a Mac that should remain awake while the experiment runs, launch it with:
 caffeinate -i python3 -m blankslate
 ```
 
-The process must remain running for the experiment to continue. Closing the terminal or shutting down the Mac stops it. A persistent macOS LaunchAgent with automatic restart is a follow-up task; laptop sleep still pauses execution.
+The process must remain running for the experiment to continue. Closing the terminal or shutting down the Mac stops it. macOS sleep pauses execution. A LaunchAgent that starts at login and restarts a crashed process is planned; it will not make a sleeping Mac compute.
 
 ## Configuration
 
@@ -77,4 +77,4 @@ This is an experiment in open-ended behaviour, not evidence of consciousness, in
 
 ## Current scope
 
-v0.1 deliberately has one agent and Python execution only. It does not implement self-replication, network access, real cryptocurrency, external accounts, or self-modification of model weights. Those are not prerequisites for studying what the first agent chooses to do.
+v0.1 deliberately has one agent and Python execution only. It does not implement self-replication, network access, real cryptocurrency, external accounts, or self-modification of model weights. It can write and execute programs in its isolated workspace, but cannot rewrite the host runtime or add executable actions to its own control loop. Those capabilities should be evaluated separately after the basic experiment is stable.
