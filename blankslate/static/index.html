@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <title>BLANKSLATE — observer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/">BLANKSLATE<span> / OBSERVER</span></a>
+    <div class="connection"><i id="connection-dot"></i><span id="connection-label">CONNECTING</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">ARTIFICIAL-LIFE EXPERIMENT · 001</p>
+        <h1>One intelligence.<br><span>Unwritten territory.</span></h1>
+        <p class="lede">A bounded environment with no assigned destination. Observe what it chooses to do.</p>
+      </div>
+      <div class="controls">
+        <div class="run-state"><span id="state-indicator"></span><strong id="run-state">STOPPED</strong></div>
+        <button id="start-button" class="primary">Start experiment</button>
+        <button id="stop-button" class="secondary" disabled>Stop</button>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Experiment status">
+      <div><span>MODEL</span><strong id="model">—</strong></div>
+      <div><span>WORLD AREA</span><strong>10,000 ha</strong></div>
+      <div><span>VIEWPOINT</span><strong id="position">5,000 · 5,000 m</strong></div>
+      <div><span>RECORDED EVENTS</span><strong id="event-count">0</strong></div>
+      <div><span>MEMORIES</span><strong id="memory-count">0</strong></div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel world-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ENVIRONMENT</p><h2>The world</h2></div><span class="tag">10 × 10 KM</span></div>
+        <div class="world-view">
+          <canvas id="world-canvas" aria-label="Top-down view of the empty world"></canvas>
+          <div class="world-caption"><span>FIXED BOUNDARY</span><span id="world-coordinates">X 5,000 / Y 5,000</span></div>
+        </div>
+        <p class="panel-note">Flat coordinate plane. No preloaded objects, resources, inhabitants or structures.</p>
+      </div>
+      <div class="panel activity-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE RECORD</p><h2>Activity</h2></div><span class="tag" id="activity-count">0 EVENTS</span></div>
+        <div id="events" class="event-list"><div class="empty">No activity recorded. The experiment has not started.</div></div>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">PERSISTENT STATE</p><h2>Memory</h2></div></div>
+        <div id="memories" class="memory-list"><p class="empty">No memories recorded.</p></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">EXECUTION</p><h2>Runtime</h2></div><span class="tag" id="docker-state">CHECKING DOCKER</span></div>
+        <p class="runtime-copy">Generated Python runs in a network-disabled Docker container with CPU, memory, process and time limits.</p>
+        <div id="last-error" class="error-line" hidden></div>
+        <div class="runtime-foot"><span>LOCAL MODEL VIA OLLAMA</span><span>HOST ACCESS DISABLED</span></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>BLANKSLATE v0.1 · LOCAL EXPERIMENT</p>
+      <p>A pretrained model is not a blank mind. This experiment withholds goals and environmental knowledge; it does not erase training.</p>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
