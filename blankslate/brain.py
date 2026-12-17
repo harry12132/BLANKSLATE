@@ -35,7 +35,7 @@ class OllamaBrain:
     def decide(self, observation: dict[str, Any], memories: list[dict[str, Any]]) -> dict[str, Any]:
         prompt = {
             "observation": observation,
-            "memories": [m["content"] for m in memories[-12:]],
+            "memories": [m["content"][-400:] for m in memories[-10:]],
             "instruction": "Choose your next action. Return one JSON object.",
         }
         payload = {
