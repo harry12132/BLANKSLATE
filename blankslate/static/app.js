@@ -12,17 +12,24 @@ function drawWorld(position, size, geometry = []) {
   const w = rect.width, h = rect.height;
   ctx.fillStyle = "#111713";
   ctx.fillRect(0, 0, w, h);
+  const mapSize = Math.min(w, h);
+  const offsetX = (w - mapSize) / 2;
+  const sx = (x) => offsetX + (x / size) * mapSize;
+  const sy = (y) => h - (y / size) * mapSize;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(offsetX, 0, mapSize, mapSize);
+  ctx.clip();
   ctx.strokeStyle = "#253229";
   ctx.lineWidth = 1;
   for (let i = 1; i < 10; i++) {
-    const x = (w / 10) * i, y = (h / 10) * i;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    const x = offsetX + (mapSize / 10) * i, y = (mapSize / 10) * i;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mapSize); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(offsetX, y); ctx.lineTo(offsetX + mapSize, y); ctx.stroke();
   }
+  ctx.restore();
   ctx.strokeStyle = "#526253";
-  ctx.strokeRect(.5, .5, w - 1, h - 1);
-  const sx = (x) => (x / size) * w;
-  const sy = (y) => h - (y / size) * h;
+  ctx.strokeRect(offsetX + .5, .5, mapSize - 1, mapSize - 1);
   geometry.forEach((item) => {
     ctx.strokeStyle = item.color || "#a9b5ab";
     ctx.fillStyle = item.color || "#a9b5ab";
@@ -30,7 +37,7 @@ function drawWorld(position, size, geometry = []) {
     if (item.kind === "point") {
       ctx.beginPath(); ctx.arc(sx(item.x), sy(item.y), 2.5, 0, Math.PI * 2); ctx.fill();
     } else if (item.kind === "circle") {
-      ctx.beginPath(); ctx.arc(sx(item.x), sy(item.y), Math.max(1, (item.radius_m / size) * w), 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx(item.x), sy(item.y), Math.max(1, (item.radius_m / size) * mapSize), Math.max(1, (item.radius_m / size) * mapSize), 0, 0, Math.PI * 2); ctx.stroke();
     } else if (item.kind === "line" || item.kind === "polygon") {
       ctx.beginPath();
       item.points.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])));
@@ -38,8 +45,8 @@ function drawWorld(position, size, geometry = []) {
       ctx.stroke();
     }
   });
-  const px = (position.x / size) * w;
-  const py = h - (position.y / size) * h;
+  const px = sx(position.x);
+  const py = sy(position.y);
   ctx.strokeStyle = "#c7f36b";
   ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = "#c7f36b";
