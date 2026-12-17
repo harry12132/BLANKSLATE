@@ -1,0 +1,3 @@
+export interface Agent { id:string; name:string; personality:string; color:string; x:number; z:number; balance:number; created_at:string; }
+export interface WorldState { world:{name:string;width:number;depth:number;currency:string;tick:number}; agents:Agent[]; buildings:unknown[]; parcels:unknown[]; stats:{population:number;buildings:number;transactions:number}; }
+export interface WorldEvent { id:number; kind:string; summary:string; created_at:string; detail:Record<string,unknown>; }
