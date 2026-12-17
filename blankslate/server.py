@@ -59,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         if length > 1024:
             return self._json({"error": "Request too large"}, 413)
         try:
-            body = json.loads(self.rfile.read(length) or b"{}")
+            json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
             return self._json({"error": "Invalid JSON"}, 400)
         if path == "/api/start":
@@ -80,12 +80,12 @@ def serve(settings: Settings) -> None:
     server.daemon_threads = True
     print(f"BLANKSLATE observer: http://{settings.host}:{settings.port}")
     print(f"Model: {settings.model} | World: 10,000 hectares")
-    print("Press Ctrl+C to stop the observer and agent.")
+    print("The agent starts automatically. Press Ctrl+C to stop the experiment.")
+    agent.start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         agent.stop()
-        server.shutdown()
         server.server_close()
