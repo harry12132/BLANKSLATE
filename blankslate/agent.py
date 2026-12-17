@@ -53,10 +53,18 @@ class Agent:
                 world_state = self.store.get_world()
                 observation = self.world.observe()
                 observation["position"] = world_state["position"]
-                observation["recent_activity"] = [
-                    {"kind": event["kind"], "summary": event["summary"], "detail": event["detail"]}
-                    for event in self.store.events(12)
-                ]
+                observation["recent_activity"] = []
+                for event in self.store.events(8):
+                    detail = dict(event["detail"])
+                    if isinstance(detail.get("output"), str):
+                        detail["output"] = detail["output"][-700:]
+                    if isinstance(detail.get("content"), str):
+                        detail["content"] = detail["content"][-400:]
+                    observation["recent_activity"].append({
+                        "kind": event["kind"],
+                        "summary": event["summary"],
+                        "detail": detail,
+                    })
                 memories = self.store.memories(30)
                 action = self.brain.decide(observation, memories)
                 self.last_action = action
