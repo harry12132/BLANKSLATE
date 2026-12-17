@@ -43,11 +43,21 @@ class AgentEngineTests(unittest.IsolatedAsyncioTestCase):
             memory_count = db.execute(
                 "SELECT COUNT(*) FROM agent_memories WHERE agent_id='resident-001'"
             ).fetchone()[0]
-        self.assertNotEqual(position, (0.0, 0.0))
+        self.assertEqual(position, (0.0, 0.0))
         self.assertEqual(memory_count, 1)
         self.assertEqual(event["kind"], "agent_action")
         self.assertEqual(len(self.events), 1)
         self.assertEqual(self.engine.status()["decisions"], 1)
+        self.assertEqual(self.engine.status()["inventory"]["wood"], 4)
+
+    async def test_agent_gathers_builds_and_invents_persistently(self):
+        for _ in range(10):
+            await self.engine.tick()
+        with sqlite3.connect(self.db_path) as db:
+            buildings = db.execute("SELECT kind FROM buildings WHERE owner_id='resident-001'").fetchall()
+            inventions = db.execute("SELECT name FROM inventions WHERE agent_id='resident-001'").fetchall()
+        self.assertEqual(buildings[0][0], "shelter")
+        self.assertEqual(inventions[0][0], "Improved joinery")
 
     async def test_memory_and_decision_count_survive_engine_restart(self):
         await self.engine.tick()
