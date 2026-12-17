@@ -43,9 +43,17 @@ In another terminal:
 python3 -m blankslate
 ```
 
-Open http://127.0.0.1:8765.
+The agent starts automatically when the observer starts. Open http://127.0.0.1:8765.
 
 If Ollama is already running, do not start a second `ollama serve` process.
+
+For a Mac that should remain awake while the experiment runs, launch it with:
+
+```bash
+caffeinate -i python3 -m blankslate
+```
+
+The process must remain running for the experiment to continue. Closing the terminal or shutting down the Mac stops it. A persistent macOS LaunchAgent with automatic restart is a follow-up task; laptop sleep still pauses execution.
 
 ## Configuration
 
@@ -59,7 +67,7 @@ Edit `.env` or export environment variables:
 
 ## Safety boundary
 
-Generated code runs only inside a Docker container with no network, a read-only container filesystem, a bounded writable workspace, memory/CPU/PID limits, and a timeout. It does not receive host credentials or arbitrary host mounts. Do not weaken these settings to give the agent unrestricted access to your Mac.
+Generated code runs only inside a Docker container with no network, a read-only container filesystem, a read-only agent workspace, memory/CPU/PID limits, and a timeout. It does not receive host credentials or arbitrary host mounts. Do not weaken these settings to give the agent unrestricted access to your Mac.
 
 The world definition and resource limits are controlled by the host and are not writable through agent actions. Agent-created files live in `data/agent_workspace`; experiment state lives in `data/blankslate.sqlite3`.
 
