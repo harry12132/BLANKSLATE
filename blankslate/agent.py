@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import re
 import threading
 import time
@@ -51,10 +50,14 @@ class Agent:
         while not self._stop.is_set():
             started = time.monotonic()
             try:
-                world = self.store.get_world()
+                world_state = self.store.get_world()
                 observation = self.world.observe()
-                observation["position"] = world["position"]
-                memories = self.store.memories()
+                observation["position"] = world_state["position"]
+                observation["recent_activity"] = [
+                    {"kind": event["kind"], "summary": event["summary"], "detail": event["detail"]}
+                    for event in self.store.events(12)
+                ]
+                memories = self.store.memories(30)
                 action = self.brain.decide(observation, memories)
                 self.last_action = action
                 self.last_error = None
