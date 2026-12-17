@@ -86,6 +86,12 @@ class Agent:
         elif kind == "move":
             position = self.world.move(float(action["x"]), float(action["y"]))
             self.store.event("movement", "Viewpoint moved", position)
+        elif kind == "draw":
+            geometry = action.get("geometry")
+            if not isinstance(geometry, dict):
+                raise ValueError("draw requires a geometry object")
+            result = self.world.draw(geometry)
+            self.store.event("geometry", f"Created geometry #{result['id']}", result)
         elif kind == "write_code":
             filename = str(action.get("filename", ""))
             if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}\.py", filename):
