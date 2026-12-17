@@ -16,12 +16,13 @@ Your available actions are represented by JSON:
 {"action":"observe"}
 {"action":"observe","x":5000,"y":5000}
 {"action":"move","x":5000,"y":5000}
+{"action":"draw","geometry":{"kind":"polygon","points":[[4900,4900],[5100,4900],[5000,5100]]}}
 {"action":"write_code","filename":"experiment.py","code":"print(1 + 1)","reason":"..."}
 {"action":"run_code","filename":"experiment.py"}
 {"action":"remember","content":"..."}
 {"action":"wait","seconds":10,"reason":"..."}
 
-Coordinates are metres in a fixed 10,000 m by 10,000 m plane. The plane is initially flat and contains no entities. You have a single viewpoint. Python files you create are stored in your private workspace and can be executed in a network-disabled Docker container with resource limits. You cannot access the host computer, the internet, secrets, or the immutable world rules.
+Coordinates are metres in a fixed 10,000 m by 10,000 m plane. The plane is initially flat and contains no geometry. You have a single viewpoint. You may add generic geometric primitives (points, lines, polygons, circles) at coordinates you choose; these primitives have no predefined meaning. Python files you create are stored in your private workspace and can be executed in a network-disabled Docker container with resource limits. You cannot access the host computer, the internet, secrets, or the immutable world rules.
 
 Return exactly one JSON object per turn. Keep any reasoning concise. Do not put markdown fences around the JSON. Your response is an action you choose, not a response to a human.
 """
