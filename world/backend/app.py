@@ -85,7 +85,9 @@ def world()->dict[str,Any]:
   agents=[dict(r) for r in db.execute("SELECT * FROM agents ORDER BY created_at").fetchall()]
   parcels=[dict(r) for r in db.execute("SELECT * FROM parcels ORDER BY id").fetchall()]
   transactions=db.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
- return {"world":{"name":"The Beginning","width":WORLD_WIDTH,"depth":WORLD_DEPTH,"currency":"Credits","tick":0},"agents":agents,"parcels":parcels,"buildings":[],"stats":{"population":len(agents),"buildings":0,"transactions":transactions}}
+  buildings=[dict(r) for r in db.execute("SELECT * FROM buildings ORDER BY created_at").fetchall()] if db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='buildings'").fetchone() else []
+  inventions=[dict(r) for r in db.execute("SELECT * FROM inventions ORDER BY created_at").fetchall()] if db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='inventions'").fetchone() else []
+ return {"world":{"name":"The Beginning","width":WORLD_WIDTH,"depth":WORLD_DEPTH,"currency":"Credits","tick":0},"agents":agents,"parcels":parcels,"buildings":buildings,"inventions":inventions,"stats":{"population":len(agents),"buildings":len(buildings),"transactions":transactions}}
 @app.get("/api/events")
 def events(limit:int=30)->list[dict[str,Any]]:
  with connect() as db:rows=db.execute("SELECT * FROM events ORDER BY id DESC LIMIT ?",(min(max(limit,1),100),)).fetchall()
