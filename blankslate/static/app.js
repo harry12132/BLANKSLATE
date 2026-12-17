@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let latest = null;
 
-function drawWorld(position, size) {
+function drawWorld(position, size, geometry = []) {
   const canvas = $("world-canvas");
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
@@ -21,6 +21,23 @@ function drawWorld(position, size) {
   }
   ctx.strokeStyle = "#526253";
   ctx.strokeRect(.5, .5, w - 1, h - 1);
+  const sx = (x) => (x / size) * w;
+  const sy = (y) => h - (y / size) * h;
+  geometry.forEach((item) => {
+    ctx.strokeStyle = item.color || "#a9b5ab";
+    ctx.fillStyle = item.color || "#a9b5ab";
+    ctx.lineWidth = 1.5;
+    if (item.kind === "point") {
+      ctx.beginPath(); ctx.arc(sx(item.x), sy(item.y), 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (item.kind === "circle") {
+      ctx.beginPath(); ctx.arc(sx(item.x), sy(item.y), Math.max(1, (item.radius_m / size) * w), 0, Math.PI * 2); ctx.stroke();
+    } else if (item.kind === "line" || item.kind === "polygon") {
+      ctx.beginPath();
+      item.points.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])));
+      if (item.kind === "polygon") ctx.closePath();
+      ctx.stroke();
+    }
+  });
   const px = (position.x / size) * w;
   const py = h - (position.y / size) * h;
   ctx.strokeStyle = "#c7f36b";
@@ -78,7 +95,7 @@ async function refresh() {
     $("last-error").textContent = data.last_error || "";
     renderEvents(data.recent_events || []);
     renderMemories(data.memories || []);
-    drawWorld(data.position, data.world_size_m);
+    drawWorld(data.position, data.world_size_m, data.geometry || []);
   } catch (error) {
     $("connection-dot").parentElement.classList.remove("online");
     $("connection-label").textContent = "DISCONNECTED";
@@ -92,6 +109,6 @@ async function post(path) {
 }
 $("start-button").addEventListener("click", () => post("/api/start").catch(console.error));
 $("stop-button").addEventListener("click", () => post("/api/stop").catch(console.error));
-window.addEventListener("resize", () => latest && drawWorld(latest.position, latest.world_size_m));
+window.addEventListener("resize", () => latest && drawWorld(latest.position, latest.world_size_m, latest.geometry || []));
 refresh();
 setInterval(refresh, 2000);
