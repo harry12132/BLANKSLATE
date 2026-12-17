@@ -30,8 +30,8 @@ class CodeSandbox:
         if name != filename or not name.endswith(".py"):
             return {"ok": False, "output": "Only a Python file in the agent workspace can be run."}
         target = self.workspace / name
-        if not target.is_file():
-            return {"ok": False, "output": f"File not found: {name}"}
+        if not target.is_file() or target.is_symlink():
+            return {"ok": False, "output": f"File not found or not a regular file: {name}"}
 
         command = [
             "docker", "run", "--rm",
@@ -41,10 +41,10 @@ class CodeSandbox:
             "--pids-limit", "32",
             "--read-only",
             "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
-            "--mount", f"type=bind,src={self.workspace.resolve()},dst=/workspace,rw",
+            "--mount", f"type=bind,src={self.workspace.resolve()},dst=/workspace,readonly",
             "--workdir", "/workspace",
             "python:3.12-slim",
-            "python", "-I", name,
+            "python", "-I", "-B", name,
         ]
         try:
             result = subprocess.run(
