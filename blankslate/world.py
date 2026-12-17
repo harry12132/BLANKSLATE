@@ -73,6 +73,8 @@ class World:
             radius = float(geometry.get("radius_m", 0))
             if not math.isfinite(radius) or not 0 < radius <= 1000:
                 raise ValueError("Circle radius must be between 0 and 1,000 metres")
+            if x - radius < 0 or x + radius > self.size_m or y - radius < 0 or y + radius > self.size_m:
+                raise ValueError("Circle must fit inside the fixed world boundary")
             result.update({"x": x, "y": y, "radius_m": radius})
 
         color = geometry.get("color")
